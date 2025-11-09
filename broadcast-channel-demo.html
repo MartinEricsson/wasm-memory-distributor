@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wasm-memory-distributor Broadcast Channel Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      line-height: 1.4;
+      background: #1a1a1a;
+      min-height: 100vh;
+      color: #000;
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 20px 10px;
+      }
+    }
+    
+    .container {
+      background: #f0f0f0;
+      border: 8px solid #000;
+      padding: 40px;
+      box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.5);
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        border: 4px solid #000;
+        padding: 15px;
+        box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.5);
+      }
+    }
+    
+    h1 {
+      color: #000;
+      margin: 0 0 20px 0;
+      border: 4px solid #000;
+      padding: 20px;
+      font-size: 2.2em;
+      font-weight: 900;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      background: #ffff00;
+    }
+    
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.4em;
+        padding: 12px;
+        margin: 0 0 15px 0;
+        border: 3px solid #000;
+        letter-spacing: -1px;
+      }
+    }
+    
+    .info-banner {
+      background: #000;
+      border: 5px solid #000;
+      padding: 25px;
+      margin: 30px 0;
+      color: #ffff00;
+      font-weight: bold;
+      box-shadow: 6px 6px 0px rgba(255, 255, 0, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      .info-banner {
+        padding: 15px;
+        margin: 15px 0;
+        border: 3px solid #000;
+        box-shadow: 4px 4px 0px rgba(255, 255, 0, 0.3);
+        font-size: 0.85em;
+      }
+    }
+    
+    .info-banner strong {
+      color: #ffff00;
+      text-transform: uppercase;
+    }
+    
+    .peer-info {
+      background: #fff;
+      padding: 25px;
+      margin: 30px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 6px solid #000;
+      box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      .peer-info {
+        padding: 15px;
+        margin: 15px 0;
+        border: 3px solid #000;
+        box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+    }
+    
+    .peer-id {
+      font-family: 'Courier New', monospace;
+      font-weight: 900;
+      color: #000;
+      font-size: 1.2em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    @media (max-width: 768px) {
+      .peer-id {
+        font-size: 0.9em;
+        word-break: break-all;
+      }
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 10px 20px;
+      font-size: 0.85em;
+      font-weight: 900;
+      border: 4px solid #000;
+      background: #000;
+      color: #ffff00;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.4);
+    }
+    
+    @media (max-width: 768px) {
+      .status-badge {
+        padding: 8px 15px;
+        font-size: 0.75em;
+        border: 3px solid #000;
+        box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.4);
+      }
+    }
+    
+    .status-active {
+      background: #00d9ff;
+      color: #000;
+    }
+    
+    .demo-section {
+      background: #fff;
+      padding: 30px;
+      margin: 30px 0;
+      border: 6px solid #000;
+      box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      .demo-section {
+        padding: 15px;
+        margin: 15px 0;
+        border: 3px solid #000;
+        box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+      }
+    }
+    
+    .demo-section h2 {
+      color: #000;
+      margin: 0 0 20px 0;
+      font-size: 1.6em;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      border-bottom: 4px solid #000;
+      padding-bottom: 15px;
+    }
+    
+    @media (max-width: 768px) {
+      .demo-section h2 {
+        font-size: 1.2em;
+        margin: 0 0 15px 0;
+        border-bottom: 3px solid #000;
+        padding-bottom: 10px;
+      }
+    }
+    
+    .button-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    @media (max-width: 768px) {
+      .button-group {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 15px 0;
+      }
+    }
+    
+    button {
+      background: #000;
+      color: #ffff00;
+      border: 5px solid #000;
+      padding: 15px 30px;
+      cursor: pointer;
+      font-weight: 900;
+      transition: all 0.1s ease;
+      font-family: 'Courier New', monospace;
+      font-size: 1em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.4);
+    }
+    
+    @media (max-width: 768px) {
+      button {
+        padding: 12px 20px;
+        font-size: 0.9em;
+        border: 3px solid #000;
+        box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.4);
+      }
+      
+      button:hover {
+        transform: translate(1px, 1px);
+        box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.4);
+      }
+      
+      button:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+      }
+    }
+    
+    button:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.4);
+    }
+    
+    button:active {
+      transform: translate(4px, 4px);
+      box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+    }
+    
+    button.secondary {
+      background: #ffff00;
+      color: #000;
+      border: 5px solid #000;
+    }
+    
+    button.danger {
+      background: #ff66cc;
+      color: #000;
+      border: 5px solid #000;
+    }
+    
+    .memory-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 15px;
+      margin: 20px 0;
+      background: #f9f9f9;
+      padding: 20px;
+      border: 4px solid #000;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95em;
+    }
+    
+    @media (max-width: 768px) {
+      .memory-grid {
+        gap: 8px;
+        margin: 15px 0;
+        padding: 10px;
+        border: 2px solid #000;
+        font-size: 0.8em;
+      }
+    }
+    
+    .memory-label {
+      font-weight: 900;
+      color: #000;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-right: 3px solid #000;
+      padding-right: 10px;
+    }
+    
+    @media (max-width: 768px) {
+      .memory-label {
+        border-right: 2px solid #000;
+        padding-right: 6px;
+        font-size: 0.85em;
+      }
+    }
+    
+    .memory-value {
+      color: #000;
+      font-weight: 700;
+    }
+    
+    .memory-changed {
+      animation: highlight 0.5s ease;
+      color: #ff0000;
+      font-weight: 900;
+      background: #ffff00;
+      padding: 2px 5px;
+    }
+    
+    @keyframes highlight {
+      0%, 100% { background: #ffff00; }
+      50% { background: #ff6600; }
+    }
+    
+    .stats {
+      background: #fff;
+      padding: 20px;
+      margin: 20px 0;
+      border: 4px solid #000;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+    
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+    }
+    
+    .stat-item {
+      text-align: center;
+      border: 4px solid #000;
+      padding: 20px;
+      background: #ffff00;
+      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      .stat-item {
+        border: 3px solid #000;
+        padding: 12px;
+        box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
+      }
+    }
+    
+    .stat-value {
+      font-size: 2.5em;
+      font-weight: 900;
+      color: #000;
+      text-transform: uppercase;
+    }
+    
+    @media (max-width: 768px) {
+      .stat-value {
+        font-size: 1.8em;
+      }
+    }
+    
+    .stat-label {
+      color: #000;
+      font-size: 0.9em;
+      margin-top: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    @media (max-width: 768px) {
+      .stat-label {
+        font-size: 0.7em;
+        margin-top: 5px;
+      }
+    }
+    
+    .log {
+      background: #000;
+      color: #ffff00;
+      padding: 20px;
+      border: 4px solid #000;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85em;
+      margin: 20px 0;
+      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+      .log {
+        padding: 12px;
+        border: 2px solid #000;
+        max-height: 180px;
+        font-size: 0.75em;
+        margin: 15px 0;
+        box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+      }
+    }
+    
+    .log-entry {
+      margin: 8px 0;
+      padding: 5px 0;
+      border-left: 3px solid #ffff00;
+      padding-left: 8px;
+    }
+    
+    .log-time {
+      color: #00ff00;
+      font-weight: 700;
+    }
+    
+    .log-received {
+      color: #00ff00;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    
+    .log-sent {
+      color: #ff00ff;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    
+    .tabs-count {
+      font-size: 1.2em;
+      color: #000;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>wasm-memory-distributor - Multi-Tab Broadcast Channel Demo</h1>
+    
+    <div class="info-banner">
+      <strong>Instructions:</strong> Open this page in multiple browser tabs to see real-time memory synchronization using the Broadcast Channel API. Modify memory in any tab and watch it sync across all tabs instantly!
+    </div>
+    
+    <div class="peer-info">
+      <div>
+        <div style="font-size: 0.9em; color: #666; margin-bottom: 5px;">Your Peer ID:</div>
+        <div class="peer-id" id="peer-id">Initializing...</div>
+      </div>
+      <span class="status-badge status-active">Active</span>
+    </div>
+    
+    <div class="demo-section">
+      <h2>Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="tabs-count">1</div>
+          <div class="stat-label">Active Tabs</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="patches-sent">0</div>
+          <div class="stat-label">Patches Sent</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="patches-received">0</div>
+          <div class="stat-label">Patches Received</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="syncs-count">0</div>
+          <div class="stat-label">Total Syncs</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="demo-section">
+      <h2>Actions</h2>
+      <div class="button-group">
+        <button onclick="writeRandomData()">Write Random Data</button>
+        <button onclick="writeSequence()" class="secondary">Write Sequence</button>
+        <button onclick="writePattern()" class="secondary">Write Pattern</button>
+        <button onclick="clearMemory()" class="danger">Clear Memory</button>
+      </div>
+    </div>
+    
+    <div class="demo-section">
+      <h2>Memory State (First 20 Bytes)</h2>
+      <div class="memory-grid" id="memory-display">
+        <!-- Memory values will be populated here -->
+      </div>
+    </div>
+    
+    <div class="demo-section">
+      <h2>Activity Log</h2>
+      <div class="log" id="activity-log">
+        <div class="log-entry">Waiting for activity...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createMemoryDistributor, scan, applyPatches, destroy } from './src/index.js';
+
+    // Generate unique peer ID for this tab
+    const peerId = `peer-${Math.random().toString(36).substring(2, 11)}`;
+    document.getElementById('peer-id').textContent = peerId;
+    
+    // Create WASM memory and distributor
+    const wasmMemory = new WebAssembly.Memory({ initial: 1 });
+    const memoryView = new Uint8Array(wasmMemory.buffer);
+    let distributorState = createMemoryDistributor(wasmMemory, peerId, { scanInterval: 0 });
+    
+    // Create broadcast channel for tab communication
+    const channel = new BroadcastChannel('a2dmem-demo');
+    
+    // Statistics
+    const stats = {
+      patchesSent: 0,
+      patchesReceived: 0,
+      syncsCount: 0,
+      activeTabs: new Set([peerId])
+    };
+    
+    // Last known memory state for change detection
+    const lastMemoryState = new Uint8Array(20);
+    
+    // Setup message handler for broadcast channel
+    channel.onmessage = (event) => {
+      const { type, data, senderId } = event.data;
+      
+      // Track active tabs
+      if (senderId && senderId !== peerId) {
+        stats.activeTabs.add(senderId);
+        updateStats();
+      }
+      
+      if (type === 'patches' && senderId !== peerId) {
+        // Apply patches from other tabs
+        distributorState = applyPatches(distributorState, data);
+        stats.patchesReceived += data.length;
+        stats.syncsCount++;
+        
+        log(`Received ${data.length} patch(es) from ${senderId}`, 'received');
+        updateMemoryDisplay();
+        updateStats();
+      } else if (type === 'heartbeat') {
+        // Respond to heartbeat to let other tabs know we exist
+        channel.postMessage({
+          type: 'heartbeat-ack',
+          senderId: peerId
+        });
+        
+        // If we have memory state, offer it to the new peer
+        if (hasMemoryState()) {
+          setTimeout(() => {
+            channel.postMessage({
+              type: 'full-sync-offer',
+              senderId: peerId,
+              targetPeerId: senderId
+            });
+          }, 100);
+        }
+      } else if (type === 'heartbeat-ack' && senderId !== peerId) {
+        // Another tab acknowledged our existence
+        stats.activeTabs.add(senderId);
+        updateStats();
+      } else if (type === 'full-sync-offer' && event.data.targetPeerId === peerId) {
+        // Another tab is offering us its memory state
+        requestFullSync(senderId);
+      } else if (type === 'full-sync-request' && senderId !== peerId) {
+        // Another tab is requesting our memory state
+        sendFullSync(senderId);
+      } else if (type === 'full-sync-data' && senderId !== peerId) {
+        // Receive full memory state from another tab
+        applyFullSync(data);
+        log(`Bootstrapped memory state from ${senderId}`, 'received');
+        updateMemoryDisplay();
+      }
+    };
+    
+    // Send heartbeat to discover other tabs
+    function sendHeartbeat() {
+      channel.postMessage({
+        type: 'heartbeat',
+        senderId: peerId
+      });
+    }
+    
+    // Check if we have any memory state (not all zeros)
+    function hasMemoryState() {
+      for (let i = 0; i < 20; i++) {
+        if (memoryView[i] !== 0) {
+          return true;
+        }
+      }
+      return false;
+    }
+    
+    // Request full sync from a peer
+    function requestFullSync(fromPeerId) {
+      channel.postMessage({
+        type: 'full-sync-request',
+        senderId: peerId,
+        targetPeerId: fromPeerId
+      });
+      log(`Requesting initial sync from ${fromPeerId}...`, 'sent');
+    }
+    
+    // Send full memory state to a peer
+    function sendFullSync(toPeerId) {
+      const memoryData = new Uint8Array(memoryView);
+      channel.postMessage({
+        type: 'full-sync-data',
+        data: memoryData,
+        senderId: peerId,
+        targetPeerId: toPeerId
+      });
+      log(`Sent full memory state to ${toPeerId}`, 'sent');
+    }
+    
+    // Apply full memory state from a peer
+    function applyFullSync(data) {
+      if (data instanceof Uint8Array) {
+        for (let i = 0; i < Math.min(data.length, memoryView.length); i++) {
+          memoryView[i] = data[i];
+        }
+        // Reinitialize distributor state to track changes from this point forward
+        distributorState = createMemoryDistributor(wasmMemory, peerId, { scanInterval: 0 });
+      }
+    }
+    
+    // Initial heartbeat and periodic updates
+    sendHeartbeat();
+    setInterval(sendHeartbeat, 2000);
+    
+    // Clean up old tabs from active list periodically
+    setInterval(() => {
+      // In a real app, you'd have a more sophisticated presence detection
+      // For this demo, we keep the count growing as tabs open
+    }, 10000);
+    
+    // Scan for changes and broadcast them
+    function scanAndBroadcast() {
+      const scanResult = scan(distributorState);
+      distributorState = scanResult.state;
+      const patches = scanResult.patches;
+      if (patches.length > 0) {
+        channel.postMessage({
+          type: 'patches',
+          data: patches,
+          senderId: peerId
+        });
+        stats.patchesSent += patches.length;
+        stats.syncsCount++;
+        
+        log(`Sent ${patches.length} patch(es) to other tabs`, 'sent');
+        updateStats();
+      }
+    }
+    
+    // Action functions
+    window.writeRandomData = () => {
+      const offset = Math.floor(Math.random() * 10);
+      const length = Math.floor(Math.random() * 5) + 1;
+      
+      for (let i = 0; i < length; i++) {
+        memoryView[offset + i] = Math.floor(Math.random() * 256);
+      }
+      
+      log(`Wrote ${length} random bytes at offset ${offset}`);
+      scanAndBroadcast();
+      updateMemoryDisplay();
+    };
+    
+    window.writeSequence = () => {
+      const offset = Math.floor(Math.random() * 10);
+      for (let i = 0; i < 5; i++) {
+        memoryView[offset + i] = (offset + i) % 256;
+      }
+      
+      log(`Wrote sequence starting at offset ${offset}`);
+      scanAndBroadcast();
+      updateMemoryDisplay();
+    };
+    
+    window.writePattern = () => {
+      const pattern = [0xAA, 0xBB, 0xCC, 0xDD];
+      const offset = Math.floor(Math.random() * 10);
+      
+      for (let i = 0; i < pattern.length; i++) {
+        memoryView[offset + i] = pattern[i];
+      }
+      
+      log(`Wrote pattern at offset ${offset}`);
+      scanAndBroadcast();
+      updateMemoryDisplay();
+    };
+    
+    window.clearMemory = () => {
+      for (let i = 0; i < 20; i++) {
+        memoryView[i] = 0;
+      }
+      
+      log('Cleared memory (first 20 bytes)');
+      scanAndBroadcast();
+      updateMemoryDisplay();
+    };
+    
+    // Update memory display
+    function updateMemoryDisplay() {
+      const grid = document.getElementById('memory-display');
+      grid.innerHTML = '';
+      
+      for (let i = 0; i < 20; i++) {
+        const label = document.createElement('div');
+        label.className = 'memory-label';
+        label.textContent = `Offset ${i}:`;
+        
+        const value = document.createElement('div');
+        value.className = 'memory-value';
+        const currentValue = memoryView[i];
+        value.textContent = `0x${currentValue.toString(16).padStart(2, '0').toUpperCase()} (${currentValue})`;
+        
+        // Highlight if changed
+        if (currentValue !== lastMemoryState[i]) {
+          value.className += ' memory-changed';
+          lastMemoryState[i] = currentValue;
+        }
+        
+        grid.appendChild(label);
+        grid.appendChild(value);
+      }
+    }
+    
+    // Update statistics display
+    function updateStats() {
+      document.getElementById('tabs-count').textContent = stats.activeTabs.size;
+      document.getElementById('patches-sent').textContent = stats.patchesSent;
+      document.getElementById('patches-received').textContent = stats.patchesReceived;
+      document.getElementById('syncs-count').textContent = stats.syncsCount;
+    }
+    
+    // Activity log
+    function log(message, type = '') {
+      const logDiv = document.getElementById('activity-log');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      
+      const time = new Date().toLocaleTimeString();
+      const timeSpan = `<span class="log-time">[${time}]</span>`;
+      
+      let className = '';
+      if (type === 'received') className = 'log-received';
+      if (type === 'sent') className = 'log-sent';
+      
+      entry.innerHTML = `${timeSpan} <span class="${className}">${message}</span>`;
+      
+      // Keep only last 20 entries
+      if (logDiv.children.length > 20) {
+        logDiv.removeChild(logDiv.firstChild);
+      }
+      
+      logDiv.appendChild(entry);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+    
+    // Initial display
+    updateMemoryDisplay();
+    updateStats();
+    log('Demo initialized - waiting for activity');
+    log(`Peer ID: ${peerId}`);
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      destroy(distributorState);
+      channel.close();
+    });
+  </script>
+</body>
+</html>

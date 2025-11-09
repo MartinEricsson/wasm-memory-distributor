@@ -1,0 +1,51 @@
+{
+  "name": "wasm-memory-distributor",
+  "version": "1.0.0",
+  "description": "A JavaScript library for distributing WebAssembly memory over multiple machines using peer-to-peer synchronization",
+  "type": "module",
+  "main": "./dist/wasm-memory-distributor.js",
+  "exports": {
+    ".": "./dist/wasm-memory-distributor.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/run-tests.js",
+    "lint": "biome lint",
+    "format": "biome format",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MartinEricsson/wasm-memory-distributor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MartinEricsson/wasm-memory-distributor/issues"
+  },
+  "homepage": "https://github.com/MartinEricsson/wasm-memory-distributor#readme",
+  "keywords": [
+    "wasm",
+    "webassembly",
+    "memory",
+    "distributed",
+    "p2p",
+    "sync",
+    "real-time",
+    "vector-clocks",
+    "eventual-consistency"
+  ],
+  "author": "Martin Ericsson",
+  "license": "ISC",
+  "packageManager": "pnpm@10.15.0",
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.3",
+    "vite": "^7.1.12"
+  }
+}
