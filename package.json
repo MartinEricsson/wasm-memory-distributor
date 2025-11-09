@@ -24,7 +24,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MartinEricsson/wasm-memory-distributor.git"
+    "url": "git+https://github.com/MartinEricsson/wasm-memory-distributor.git"
   },
   "bugs": {
     "url": "https://github.com/MartinEricsson/wasm-memory-distributor/issues"
